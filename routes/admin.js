@@ -4233,7 +4233,7 @@ router.get('/area/mapabll/del/:id', fncGeral.IsAuthenticated, (req,res) =>{//del
 
 // A área ABA está disponível somente para consulta.
 const bloquearAlteracaoAba = (req, res) => {
-    res.status(403).send('O cadastro, a edição e a exclusão na área ABA estão bloqueados.');
+    res.status(403).send('O salvamento e a exclusão na área ABA estão bloqueados.');
 };
 
 router.use('/area/aba', fncGeral.IsAuthenticated, (req, res, next) => {
@@ -4241,7 +4241,7 @@ router.use('/area/aba', fncGeral.IsAuthenticated, (req, res, next) => {
     const filtroDeLista = req.method === 'POST' && req.path.toLowerCase() === '/prog/progfil';
 
     if ((!['GET', 'HEAD'].includes(req.method) && !filtroDeLista) ||
-        /cad|edi|^del$|^atualizar$/.test(acao)) {
+        /cad|^del$|^atualizar$/.test(acao)) {
         return bloquearAlteracaoAba(req, res);
     }
     next();
@@ -4312,7 +4312,9 @@ router.get('/area/aba/prog/del/:id', fncGeral.IsAuthenticated, (req,res) =>{//de
     fncProg.deletaProg(req, res);
 })
 
-router.get('/area/aba/prog/edi/:id', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
+router.get('/area/aba/prog/edi/:id', fncGeral.IsAuthenticated, (req, res) => {
+    fncProg.carregaProgEdi(req, res);
+});
 
 router.post('/area/aba/prog/atualizar', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 
@@ -4729,7 +4731,9 @@ router.get('/area/aba/notasup/folreglis', fncGeral.IsAuthenticated, (req,res) =>
 router.post('/area/aba/notasup/add', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 
 //Carrega Editar Notasup
-router.get('/area/aba/notasup/edi/:id', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
+router.get('/area/aba/notasup/edi/:id', fncGeral.IsAuthenticated, (req, res) => {
+    fncNotasup.carregaNotasupEdi(req, res);
+});
 
 //Carrega Atualizar Notasup
 router.post('/area/aba/notasup/atualizar', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
