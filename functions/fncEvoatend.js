@@ -2920,12 +2920,14 @@ async apagarEvolucaoIndevidaevoatend(req, res) {
                 console.error('❌ Erro na query do AgendaS:', queryErr);
                 throw new Error('Erro ao buscar agendamentos. Verifique os filtros ou contate o suporte.');
             }
+            /*
             agenda.forEach(eee => {
                 console.log("agenda? "+eee)
             })
             agendaS.forEach(aaa => {
                 console.log("agendaS? "+aaa)
             })
+            */
 
             // ===== PROCESSAMENTO DOS DADOS =====
             let agendaFinal = [];
@@ -3202,12 +3204,14 @@ async apagarEvolucaoIndevidaevoatend(req, res) {
                 console.error('❌ Erro na query do AgendaS:', queryErr);
                 throw new Error('Erro ao buscar agendamentos. Verifique os filtros ou contate o suporte.');
             }
+            /*
             agenda.forEach(eee => {
                 console.log("agenda? "+eee)
             })
             agendaS.forEach(aaa => {
                 console.log("agendaS? "+aaa)
             })
+            */
 
             // ===== PROCESSAMENTO DOS DADOS =====
             
@@ -3488,12 +3492,14 @@ async apagarEvolucaoIndevidaevoatend(req, res) {
                 console.error('❌ Erro na query do AgendaS:', queryErr);
                 throw new Error('Erro ao buscar agendamentos. Verifique os filtros ou contate o suporte.');
             }
+            /*
             agenda.forEach(eee => {
                 console.log("agenda? "+eee)
             })
             agendaS.forEach(aaa => {
                 console.log("agendaS? "+aaa)
             })
+            */
 
             // ===== PROCESSAMENTO DOS DADOS =====
             let agendaFinal = [];

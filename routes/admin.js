@@ -4290,21 +4290,19 @@ router.post('/area/aba/prog/progfil', fncGeral.IsAuthenticated, (req,res) =>{//d
     fncProg.filtraProg(req, res, resposta);
 })
 
-router.post('/area/aba/prog/add', fncGeral.IsAuthenticated, (req,res) =>{//adiciona ABA
-    fncProg.cadastraProg(req, res);
-})
+const bloquearAlteracaoAba = (req, res) => {
+    res.status(403).send('O cadastro e a edição de programas ABA e supervisões ABA estão bloqueados.');
+};
+
+router.post('/area/aba/prog/add', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 
 router.get('/area/aba/prog/del/:id', fncGeral.IsAuthenticated, (req,res) =>{//deleta ABA
     fncProg.deletaProg(req, res);
 })
 
-router.get('/area/aba/prog/edi/:id', fncGeral.IsAuthenticated, (req,res) =>{//direciona a edição do ABA
-    fncProg.carregaProgEdi(req, res);
-})
+router.get('/area/aba/prog/edi/:id', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 
-router.post('/area/aba/prog/atualizar', fncGeral.IsAuthenticated, (req,res) =>{//direciona a edição do ABA
-    fncProg.atualizaProg(req, res);
-})
+router.post('/area/aba/prog/atualizar', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 
 
 //Lista Programas ABA para filtrar por Programa
@@ -4716,19 +4714,13 @@ router.get('/area/aba/notasup/folreglis', fncGeral.IsAuthenticated, (req,res) =>
 })
 
 //Adiciona Notasup** Area Tecnicos e ABA 
-router.post('/area/aba/notasup/add', fncGeral.IsAuthenticated, (req,res) =>{//adiciona Nota de Supervisão
-    fncNotasup.cadastraNotasup(req, res); 
-})
+router.post('/area/aba/notasup/add', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 
 //Carrega Editar Notasup
-router.get('/area/aba/notasup/edi/:id', fncGeral.IsAuthenticated, (req,res) =>{//adiciona Nota de Supervisão
-    fncNotasup.carregaNotasupEdi(req,res);
-})
+router.get('/area/aba/notasup/edi/:id', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 
 //Carrega Atualizar Notasup
-router.post('/area/aba/notasup/atualizar', fncGeral.IsAuthenticated, (req,res) =>{//adiciona Nota de Supervisão
-    fncNotasup.atualizaNotasup(req,res);
-})
+router.post('/area/aba/notasup/atualizar', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 //-----------------------------------------------------------------------------
 
 //Menu Folha de Registro ** Area Tecnicos e ABA 
