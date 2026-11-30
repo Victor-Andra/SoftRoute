@@ -4231,6 +4231,22 @@ router.get('/area/mapabll/del/:id', fncGeral.IsAuthenticated, (req,res) =>{//del
 })
 //------------------------------------------------------------------------------------------------
 
+// A área ABA está disponível somente para consulta.
+const bloquearAlteracaoAba = (req, res) => {
+    res.status(403).send('O cadastro, a edição e a exclusão na área ABA estão bloqueados.');
+};
+
+router.use('/area/aba', fncGeral.IsAuthenticated, (req, res, next) => {
+    const acao = (req.path.split('/')[2] || '').toLowerCase();
+    const filtroDeLista = req.method === 'POST' && req.path.toLowerCase() === '/prog/progfil';
+
+    if ((!['GET', 'HEAD'].includes(req.method) && !filtroDeLista) ||
+        /cad|edi|^del$|^atualizar$/.test(acao)) {
+        return bloquearAlteracaoAba(req, res);
+    }
+    next();
+});
+
 //Menu Sonda ** Area Tecnicos e ABA 
 //Carrega Cadastro sonda (DELETAR)
 //------------------------------------------------------------------------------------------------
@@ -4289,10 +4305,6 @@ router.post('/area/aba/prog/progfil', fncGeral.IsAuthenticated, (req,res) =>{//d
     resposta.sucesso = ""
     fncProg.filtraProg(req, res, resposta);
 })
-
-const bloquearAlteracaoAba = (req, res) => {
-    res.status(403).send('O cadastro e a edição de programas ABA e supervisões ABA estão bloqueados.');
-};
 
 router.post('/area/aba/prog/add', fncGeral.IsAuthenticated, bloquearAlteracaoAba);
 
