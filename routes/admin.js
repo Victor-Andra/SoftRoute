@@ -4233,7 +4233,7 @@ router.get('/area/mapabll/del/:id', fncGeral.IsAuthenticated, (req,res) =>{//del
 
 // A área ABA está disponível somente para consulta.
 const bloquearAlteracaoAba = (req, res) => {
-    res.status(403).send('O salvamento e a exclusão na área ABA estão bloqueados.');
+    res.status(403).send('O cadastro, a edição e a exclusão na área ABA estão bloqueados.');
 };
 
 router.use('/area/aba', fncGeral.IsAuthenticated, (req, res, next) => {
@@ -4241,7 +4241,7 @@ router.use('/area/aba', fncGeral.IsAuthenticated, (req, res, next) => {
     const filtroDeLista = req.method === 'POST' && req.path.toLowerCase() === '/prog/progfil';
 
     if ((!['GET', 'HEAD'].includes(req.method) && !filtroDeLista) ||
-        /cad|^del$|^atualizar$/.test(acao)) {
+        /cad|edi$|^del$|^atualizar$/.test(acao)) {
         return bloquearAlteracaoAba(req, res);
     }
     next();

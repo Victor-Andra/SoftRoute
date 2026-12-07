@@ -13022,6 +13022,7 @@ filtraAgendaListaGeralFixa(req, res, dataIni, dataFim, atrazo, resposta) {
               atend_mergevalordeb: convdebvalSub,
               // evolucao: semanal tem precedência, fallback para fixa
               atend_evolucao: s.agenda_evolucao || fixa.agenda_evolucao || "",
+              atend_selo: s.agenda_evolucao ? s.agenda_selo : fixa.agenda_selo,
               // origem tracking
               atend_agenda_f_id_orig: fixa._id,
               atend_agenda_s_id_orig: s._id,
@@ -13074,6 +13075,7 @@ filtraAgendaListaGeralFixa(req, res, dataIni, dataFim, atrazo, resposta) {
             atend_valorcre: convcreval,
             atend_valordeb: convdebval,
             atend_evolucao: fixa.agenda_evolucao || "",
+            atend_selo: fixa.agenda_selo,
             atend_agenda_f_id_orig: fixa._id,
             atend_agenda_s_id_orig: new mongoose.mongo.ObjectId('766f69643132333435366964'),
             atend_fixo: "false",

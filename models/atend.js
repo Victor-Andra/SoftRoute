@@ -870,10 +870,8 @@ module.exports = {
     // possua evolução preenchida.
     //
     // Regras:
-    //   - Semanal tem precedência: se o atendimento tem
-    //     atend_agenda_s_id_orig válido (diferente do sentinel),
-    //     usa a evolução da agenda semanal.
-    //   - Caso contrário usa a da agenda fixa.
+    //   - Entre agendas com evolução, uma selada tem precedência.
+    //   - Em caso de empate, a semanal tem precedência sobre a fixa.
     //   - Atendimentos sem nenhum vínculo de agenda são ignorados.
     //   - O campo atend_evolucao só é atualizado se a agenda de
     //     origem tiver agenda_evolucao preenchido (não vazio/null).
@@ -911,46 +909,33 @@ module.exports = {
             for (const atend of atendimentos) {
                 totalProcessados++;
                 try {
-                    const temSemanal =
-                        atend.atend_agenda_s_id_orig &&
-                        atend.atend_agenda_s_id_orig.toString() !== SENTINEL_ID;
+                    const ids = [atend.atend_agenda_s_id_orig, atend.atend_agenda_f_id_orig]
+                        .filter(id => id && id.toString() !== SENTINEL_ID);
+                    const agendas = await Promise.all(ids.map(id => AgendaModel.findById(id).lean()));
+                    const existentes = agendas.filter(Boolean);
 
-                    // Decide qual agenda consultar: semanal tem precedência
-                    const agendaId = temSemanal
-                        ? atend.atend_agenda_s_id_orig
-                        : atend.atend_agenda_f_id_orig;
-
-                    if (!agendaId) {
+                    if (existentes.length === 0) {
                         totalSemAgenda++;
                         continue;
                     }
-
-                    const agenda = await AgendaModel.findById(agendaId).lean();
-
+                    // A ordem original é semanal, fixa; find mantém essa preferência no empate.
+                    const comEvolucao = existentes.filter(a =>
+                        typeof a.agenda_evolucao === 'string' && a.agenda_evolucao.trim() !== ''
+                    );
+                    const selada = a => a.agenda_selo === true || a.agenda_selo === 'true';
+                    const agenda = comEvolucao.find(selada) || comEvolucao[0];
                     if (!agenda) {
-                        totalSemAgenda++;
-                        console.warn(`⚠️ Agenda ${agendaId} não encontrada para atend ${atend._id}`);
-                        continue;
-                    }
-
-                    const evolucao = agenda.agenda_evolucao;
-
-                    // Só atualiza se a agenda tiver evolução preenchida
-                    if (!evolucao || evolucao.toString().trim() === '') {
                         totalSemEvolucao++;
                         continue;
                     }
 
-                    // Copia agenda_selo para atend_selo (identifica se evolução foi concluída/selada)
-                    const seloValue = (agenda.agenda_selo === true || agenda.agenda_selo === "true") ? true : false;
-
                     await AtendModel.findByIdAndUpdate(
                         atend._id,
-                        { $set: { atend_evolucao: evolucao, atend_selo: seloValue } }
+                        { $set: { atend_evolucao: agenda.agenda_evolucao, atend_selo: selada(agenda) } }
                     );
 
                     totalAtualizados++;
-                    console.log(`✅ Atend ${atend._id} → evolucao copiada da agenda ${agendaId} (${temSemanal ? 'semanal' : 'fixa'})`);
+                    console.log(`✅ Atend ${atend._id} → evolução copiada da agenda ${agenda._id}`);
 
                 } catch (errInner) {
                     erros.push({ atend: atend._id, error: String(errInner) });
