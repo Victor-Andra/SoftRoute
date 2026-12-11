@@ -19786,3 +19786,18 @@ totalRemovidos += resultado.deletedCount;
         console.log("err: "+err);
     })
   */
+
+/*
+ async corrigirValorSubstitutoFixoBenjamin(req) {
+        const AtendModel = getModel(req.cookies['preferredDb'], 'tb_atend', atendClass.AtendSchema);
+        const resultado = await AtendModel.updateMany({
+            atend_beneid: new mongoose.Types.ObjectId('62d570f8ea444f5b7a023f26'),
+            atend_categoria: 'SubstitutoFixo',
+            atend_terapeutaid: new mongoose.Types.ObjectId('627176935f593cdfa51b977e'),
+            atend_fixoterapeutaid: new mongoose.Types.ObjectId('62dea752ea444f5b7a02b449'),
+            atend_atenddata: { $gte: new Date('2026-11-01T00:00:00.000Z'), $lt: new Date('2026-12-01T00:00:00.000Z') },
+            atend_fixovalorcre: '308,00'
+        }, { $set: { atend_fixovalorcre: '283,36' } });
+        console.log('[corrigirValorSubstitutoFixoBenjamin] Registros atualizados:', resultado.modifiedCount);
+    },
+*/

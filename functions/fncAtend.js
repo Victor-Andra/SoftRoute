@@ -4,6 +4,7 @@ const { getModel } = require('../functions/fncGeral');
 
 //Atend, Atendimento Padrão 
 const atendClass = require("../models/atend")
+const bordoClass = require("../models/bordo")
 var Atend = getModel("SoftRoute", 'tb_atend', atendClass.AtendSchema)
 //const atendArquivoClass = require("../models/atendArquivo")//Manter para uso futuro
 //const AtendArquivo = getModel("SoftRoute", 'tb_atendarquivo', atendArquivoClass.AtendArquivoSchema)//Manter para uso futuro
@@ -3172,6 +3173,59 @@ console.log("ASDASDASDASD sessaoTot? "+sessaoTot)
         })
     },
     // GET para o relatório por Distinção de Evolução — renderiza a página inicial com formulário vazio
+    async exportarBasesEvo(req, res) {
+        const tabelas = {
+            atendimentos: ['tb_atend', atendClass.AtendSchema, 'atend_atenddata'],
+            diarios: ['tb_bordo', bordoClass.BordoSchema, 'bordo_dataativ'],
+            convenios: ['tb_conv', convClass.ConvSchema],
+            beneficiarios: ['tb_bene', beneClass.BeneSchema],
+            terapias: ['tb_terapia', terapiaClass.TerapiaSchema],
+            usuarios: ['tb_usuario', usuarioClass.UsuarioSchema]
+        };
+        const tabela = Object.prototype.hasOwnProperty.call(tabelas, req.params.tabela) && tabelas[req.params.tabela];
+        const parseData = (valor) => {
+            if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return null;
+            const partes = valor.split('-').map(Number);
+            const data = new Date(partes[0], partes[1] - 1, partes[2]);
+            return data.getFullYear() === partes[0] && data.getMonth() === partes[1] - 1 && data.getDate() === partes[2] ? data : null;
+        };
+        const inicio = parseData(req.query.inicio);
+        const fim = parseData(req.query.fim);
+        if (!tabela || !inicio || !fim || inicio > fim) return res.status(400).send('Tabela ou período inválido.');
+        const limite = new Date(fim.getFullYear(), fim.getMonth(), fim.getDate() + 1);
+        const filtro = tabela[2] ? { [tabela[2]]: { $gte: inicio, $lt: limite } } : {};
+        let cursor;
+        try {
+            const db = req.params.tabela === 'usuarios' ? 'PortalDoUsuario' : req.cookies['preferredDb'];
+            const modelo = getModel(db, tabela[0], tabela[1]);
+            const opcoes = req.params.tabela === 'usuarios'
+                ? { projection: { usuario_senha: 0, usuario_palavrachave: 0, usuario_palavraschaveantigas: 0 } }
+                : {};
+            cursor = modelo.collection.find(filtro, opcoes).batchSize(100);
+            res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            let primeiro = true;
+            for await (const registro of cursor) {
+                if (res.destroyed) break;
+                const parte = (primeiro ? '[' : ',') + JSON.stringify(registro);
+                primeiro = false;
+                if (!res.write(parte)) {
+                    await new Promise((resolve, reject) => {
+                        const onDrain = () => { res.off('close', onClose); resolve(); };
+                        const onClose = () => { res.off('drain', onDrain); reject(new Error('Download interrompido')); };
+                        res.once('drain', onDrain);
+                        res.once('close', onClose);
+                    });
+                }
+            }
+            if (!res.destroyed) res.end(primeiro ? '[]' : ']');
+        } catch (err) {
+            console.error('[ERRO exportarBasesEvo]', err.message);
+            if (!res.headersSent) res.status(500).send('Não foi possível exportar a tabela.');
+            else res.destroy(err);
+        } finally {
+            if (cursor) await cursor.close().catch(() => {});
+        }
+    },
     tabdimConvBeneAtendvalEvo(req, res) {
         const db = req.cookies['preferredDb'];
         const Ano = getModel(db, 'tb_ano', anoClass.AnoSchema);

@@ -5,11 +5,44 @@
   <meta charset="utf-8">
   <title>Relatório Detalhado por Convênio e Beneficiário — por Distinção de Evolução</title>
   <style>
+    .relatorio-impressao { display: none; }
     /* ── Tela / Impressão ─────────────────────────────────────── */
     @media screen {
       .print-header { display: none; }
     }
     @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { margin: 0 !important; color: #172b3a; font-family: Arial, sans-serif; }
+      .breadcrumbs, .page-content > :not(.relatorio-impressao), .sidebar, .navbar { display: none !important; }
+      .main-content, .main-content-inner, .page-content { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+      .relatorio-impressao { display: block !important; font-size: 10px; }
+      .relatorio-impressao table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
+      .relatorio-impressao th, .relatorio-impressao td { border: 1px solid #ccd9df; padding: 5px 7px; vertical-align: top; }
+      .relatorio-impressao th { background: #e9f2f4 !important; color: #254d5d; text-align: left; }
+      .relatorio-impressao .numero { width: 28px; text-align: center; font-weight: bold; background: #e9f2f4 !important; vertical-align: middle; }
+      .relatorio-impressao .cabecalho-relatorio { border-bottom: 3px solid #159eaa; padding-bottom: 9px; margin-bottom: 14px; }
+      .relatorio-impressao h1 { font-size: 21px; margin: 0 0 5px; color: #155564; }
+      .relatorio-impressao h2 { font-size: 14px; margin: 16px 0 8px; color: #155564; }
+      .relatorio-impressao p { margin: 3px 0; }
+      .relatorio-impressao .resumo { page-break-after: always; }
+      .relatorio-impressao .resumo td:not(:first-child), .relatorio-impressao .resumo th:not(:first-child) { text-align: right; }
+      .relatorio-impressao .resumo tr, .relatorio-impressao .beneficiario { break-inside: avoid; page-break-inside: avoid; }
+      .relatorio-impressao .destaque { font-weight: bold; background: #f2f7f8 !important; }
+      .relatorio-impressao .nota { color: #526773; margin-top: 8px; font-size: 9px; }
+      .relatorio-impressao .beneficiario { margin: 14px 0 6px; padding: 6px 9px; background: #e9f2f4 !important; border-left: 3px solid #159eaa; font-size: 12px; }
+      .relatorio-impressao .registro { margin: 0 0 9px; table-layout: fixed; }
+      .relatorio-impressao .registro tr { break-inside: auto; page-break-inside: auto; }
+      .relatorio-impressao .campos { display: flex; flex-wrap: wrap; gap: 5px 12px; }
+      .relatorio-impressao .campo { flex: 1 1 12%; min-width: 65px; overflow-wrap: anywhere; }
+      .relatorio-impressao .campo.nome { flex: 2 1 19%; }
+      .relatorio-impressao .rotulo { display: block; color: #526773; font-size: 8px; font-weight: bold; text-transform: uppercase; margin-bottom: 2px; }
+      .relatorio-impressao .valores { display: flex; flex-wrap: wrap; gap: 6px; }
+      .relatorio-impressao .grupo-valor { flex: 1 1 20%; min-width: 120px; padding: 3px 5px; background: #f4f8f9 !important; }
+      .relatorio-impressao .evolucao { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
+      .relatorio-impressao a[href]:after { content: none !important; }
+      .relatorio-impressao .label { color: #172b3a !important; padding: 0; font-size: inherit; background: none !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+      .relatorio-impressao .label i { display: none !important; }
+      .relatorio-impressao * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .noprint { display: none !important; }
       .print-header {
         position: fixed; top: 0; left: 0; right: 0;
@@ -61,6 +94,17 @@
       box-shadow: 0 2px 4px rgba(0,0,0,.2); margin-left: auto;
     }
     .btn-pesquisar:hover { background: #c82333; }
+    .btn-download-bases {
+      background: linear-gradient(135deg, #16834a, #0b6338);
+      color: #fff; border: 1px solid rgba(255,255,255,.35);
+      padding: 8px 18px; border-radius: 6px; font-weight: 600; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 3px 8px rgba(0,0,0,.2); transition: background .2s, box-shadow .2s;
+    }
+    .btn-download-bases:hover, .btn-download-bases:focus {
+      background: #095c33; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.3);
+    }
+    .btn-download-bases:disabled { opacity: .65; cursor: wait; }
 
     /* ── Navegação entre abas ─────────────────────────────────── */
     .nav-abas {
@@ -165,6 +209,61 @@
 
   <div class="page-content">
 
+    <section class="relatorio-impressao" aria-label="Relatório para impressão">
+      <div class="resumo">
+        <header class="cabecalho-relatorio">
+          <h1>Convênio e evolução</h1>
+          <p><strong>Convênio:</strong> {{conv_nome}} &nbsp; | &nbsp; <strong>Período:</strong> {{periodoDe}} a {{periodoAte}}</p>
+        </header>
+        <h2>Resumo das sessões e valores</h2>
+        <table>
+          <thead><tr><th>Situação</th><th>Sessões</th><th>Crédito total (R$)</th><th>Débito total (R$)</th></tr></thead>
+          <tbody>
+            <tr class="destaque"><td>Total geral</td><td>{{totalGeral.sessoes}}</td><td>{{totalGeral.totalCred}}</td><td>{{totalGeral.totalDeb}}</td></tr>
+            <tr><td>Com evolução selada</td><td>{{totalComEvo.sessoes}}</td><td>{{totalComEvo.totalCred}}</td><td>{{totalComEvo.totalDeb}}</td></tr>
+            <tr class="destaque"><td>Sem evolução selada — impacto da supressão</td><td>{{totalSemEvo.sessoes}}</td><td>{{totalSemEvo.totalCred}}</td><td>{{totalSemEvo.totalDeb}}</td></tr>
+            <tr><td>Sem evolução selada — AT</td><td>{{totalSemEvoAT.sessoes}}</td><td>{{totalSemEvoAT.totalCred}}</td><td>{{totalSemEvoAT.totalDeb}}</td></tr>
+            <tr><td>Sem evolução selada — outras terapias</td><td>{{totalSemEvoNaoAT.sessoes}}</td><td>{{totalSemEvoNaoAT.totalCred}}</td><td>{{totalSemEvoNaoAT.totalDeb}}</td></tr>
+          </tbody>
+        </table>
+        <p class="nota">O impacto corresponde aos atendimentos sem evolução selada. AT e outras terapias compõem esse total; os valores não devem ser somados novamente.</p>
+        <h2>Totais por beneficiário</h2>
+        <table>
+          <thead><tr><th>Beneficiário</th><th>Sessões</th><th>Crédito total (R$)</th><th>Débito total (R$)</th></tr></thead>
+          <tbody>
+            {{#each relsGeral}}<tr><td>{{beneNome}}</td><td>{{sessoes}}</td><td>{{valorTotalCred}}</td><td>{{valorTotalDeb}}</td></tr>{{/each}}
+            <tr class="destaque"><td>Total geral</td><td>{{totalGeral.sessoes}}</td><td>{{totalGeral.totalCred}}</td><td>{{totalGeral.totalDeb}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <header class="cabecalho-relatorio"><h1>Detalhamento dos atendimentos</h1><p><strong>{{conv_nome}}</strong> &nbsp; | &nbsp; {{periodoDe}} a {{periodoAte}}</p></header>
+      {{#each relsGeral}}
+      <h2 class="beneficiario">{{beneNome}} — {{sessoes}} sessões</h2>
+      {{#each atendimentos}}
+      <table class="registro"><colgroup><col style="width:35px"><col></colgroup><tbody>
+        <tr><td class="numero" rowspan="3">{{ordem}}</td><td><div class="campos">
+          <span class="campo"><span class="rotulo">Data</span>{{data}}</span>
+          <span class="campo"><span class="rotulo">Hora</span>{{hora}}</span>
+          <span class="campo nome"><span class="rotulo">Beneficiário</span>{{beneNome}}</span>
+          <span class="campo"><span class="rotulo">Convênio</span>{{convNome}}</span>
+          <span class="campo"><span class="rotulo">Origem</span>{{{origemLabel}}}</span>
+          <span class="campo"><span class="rotulo">Categoria</span>{{{categoriaLabel}}}</span>
+          <span class="campo"><span class="rotulo">Evento</span>{{{eventoLabel}}}</span>
+          <span class="campo"><span class="rotulo">Terapia</span>{{terapiaOrig}}</span>
+          <span class="campo nome"><span class="rotulo">Terapeuta</span>{{terapeutaOrig}}</span>
+        </div></td></tr>
+        <tr><td><div class="valores">
+          <div class="grupo-valor"><span class="rotulo">Original</span>Créd: {{{credOrig}}} &nbsp; Déb: {{{debOrig}}}</div>
+          <div class="grupo-valor"><span class="rotulo">Fixo</span>{{terapiaFixa}} · {{terapeutaFixo}}<br>Créd: {{{credFixo}}} &nbsp; Déb: {{{debFixo}}}</div>
+          <div class="grupo-valor"><span class="rotulo">Substituto</span>{{terapiaSubst}} · {{terapeutaSubst}}<br>Créd: {{{credSubst}}} &nbsp; Déb: {{{debSubst}}}</div>
+          <div class="grupo-valor"><span class="rotulo">Valores usados</span>Créd: {{{credUsado}}} &nbsp; Déb: {{{debUsado}}}</div>
+        </div></td></tr>
+        <tr><td><span class="rotulo">Evolução — {{{seloLabel}}}</span><div class="evolucao">{{#if evolucaoTexto}}{{evolucaoTexto}}{{else}}Não informada.{{/if}}</div></td></tr>
+      </tbody></table>
+      {{/each}}
+      {{else}}<p>Nenhum atendimento encontrado para os filtros selecionados.</p>{{/each}}
+    </section>
+
     <!-- ══ FORMULÁRIO DE FILTRO ══════════════════════════════════════ -->
     <form role="form" action="/menu/atendimento/tabdimConvBeneAtendvalFiltroEvo" method="POST"
           onsubmit="atualizaDataIni(); atualizaDataFin();">
@@ -204,16 +303,32 @@
               Pesquisar
             </button>
 
+            <button class="btn-download-bases" type="button" id="exportarBasesEvo" onclick="iniciarDownloadBasesEvo()">
+              <i class="ace-icon fa fa-download"></i> Baixar bases JSON
+            </button>
+
             <button type="button" onclick="window.print();"
                     style="background:#6c757d; color:white; border:none; padding:8px 18px; border-radius:4px; font-weight:600; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 2px 4px rgba(0,0,0,.2);">
               <i class="ace-icon fa fa-print"></i>
-              Imprimir (4 abas)
+              Imprimir relatório
             </button>
 
           </div>
         </div>
       </div>
     </form>
+
+    <div class="modal fade noprint" id="modalExportacaoEvo" tabindex="-1" role="dialog" aria-labelledby="tituloExportacaoEvo" data-backdrop="static" data-keyboard="false">
+      <div class="modal-dialog" role="document"><div class="modal-content">
+        <div class="modal-header"><h4 class="modal-title" id="tituloExportacaoEvo">Download das bases</h4></div>
+        <div class="modal-body" aria-live="polite">
+          <p id="statusExportacaoEvo">Preparando download...</p>
+          <ul id="listaExportacaoEvo"></ul>
+          <p>Permaneça nesta página até o término dos downloads.</p>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-default" id="fecharExportacaoEvo" data-dismiss="modal" disabled>Fechar</button></div>
+      </div></div>
+    </div>
 
     <!-- ══ ABAS DE NAVEGAÇÃO ════════════════════════════════════════ -->
     <div class="nav-abas noprint">
@@ -868,6 +983,61 @@
 </div>
 
 <script>
+  async function iniciarDownloadBasesEvo() {
+    const inicio = document.getElementById('dataFilDe').value;
+    const fim = document.getElementById('dataFilAte').value;
+    if (!inicio || !fim || inicio > fim) {
+      alert('Informe um período válido para baixar as bases.');
+      return;
+    }
+    if (!window.showDirectoryPicker) {
+      alert('Para escolher a pasta e baixar as bases, use Chrome ou Edge em uma conexão HTTPS ou localhost.');
+      return;
+    }
+    let pasta;
+    try {
+      pasta = await window.showDirectoryPicker({ mode: 'readwrite' });
+    } catch (erro) {
+      if (erro.name !== 'AbortError') alert('Não foi possível acessar a pasta: ' + erro.message);
+      return;
+    }
+    const tabelas = [
+      ['atendimentos', 'Atendimentos'], ['diarios', 'Diários de bordo'],
+      ['convenios', 'Convênios'], ['beneficiarios', 'Beneficiários'],
+      ['terapias', 'Terapias'], ['usuarios', 'Usuários']
+    ];
+    const status = document.getElementById('statusExportacaoEvo');
+    const lista = document.getElementById('listaExportacaoEvo');
+    const fechar = document.getElementById('fecharExportacaoEvo');
+    const botao = document.getElementById('exportarBasesEvo');
+    const identificador = new Date().toISOString().replace(/[:.]/g, '-');
+    lista.textContent = '';
+    fechar.disabled = true;
+    botao.disabled = true;
+    $('#modalExportacaoEvo').modal('show');
+    try {
+      for (const [chave, nome] of tabelas) {
+        status.textContent = 'Baixando ' + nome + '...';
+        const parametros = new URLSearchParams({ inicio, fim });
+        const resposta = await fetch('/menu/atendimento/exportarBasesEvo/' + chave + '?' + parametros);
+        if (!resposta.ok || !(resposta.headers.get('content-type') || '').includes('application/json') || !resposta.body) {
+          throw new Error('Não foi possível baixar ' + nome + '. Verifique sua sessão e tente novamente.');
+        }
+        const arquivo = await pasta.getFileHandle(chave + '_' + inicio + '_' + fim + '_' + identificador + '.json', { create: true });
+        const destino = await arquivo.createWritable();
+        await resposta.body.pipeTo(destino);
+        const item = document.createElement('li');
+        item.textContent = nome + ': concluído' + (chave === 'atendimentos' ? ' — já disponível na pasta escolhida.' : '.');
+        lista.appendChild(item);
+      }
+      status.textContent = 'Todos os arquivos foram salvos na pasta escolhida.';
+    } catch (erro) {
+      status.textContent = 'Download interrompido: ' + erro.message + '. Os arquivos concluídos permanecem na pasta.';
+    } finally {
+      fechar.disabled = false;
+      botao.disabled = false;
+    }
+  }
   /* ── Filtro: datas ────────────────────────────────────────── */
   function atualizaDataIni() {
     const v = document.getElementById('dataFilDe').value;

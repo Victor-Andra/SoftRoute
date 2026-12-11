@@ -2960,6 +2960,10 @@ router.post('/atendimento/tabdimConvBeneAtendvalFiltroEvo', fncGeral.IsAuthentic
     fncAtend.tabdimConvBeneAtendvalFiltroEvo(req, res);
 });
 
+router.get('/atendimento/exportarBasesEvo/:tabela', fncGeral.IsAuthenticated, (req, res) => {
+    fncAtend.exportarBasesEvo(req, res);
+});
+
 // ============================================
 // 4. Beneficiário e Terapia (semelhante ao Ana. Benefinciario)
 // ============================================

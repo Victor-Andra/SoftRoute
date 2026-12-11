@@ -2483,3 +2483,55 @@ agendaEditar: async (req, res) => {
     }
     */
 };
+
+
+/*
+agendaFeriadoClinica08122026: async (req) => {
+        const db = req.cookies['preferredDb'];
+        const AgendaModel = getModel(db, 'tb_agenda', AgendaSchema);
+        const SalaModel = getModel(db, 'tb_sala', require('./sala').SalaSchema);
+        const inicio = new Date('2026-12-08T00:00:00.000Z');
+        const fim = new Date('2026-12-08T22:00:00.000Z');
+        const usuario = req.cookies['idUsu'];
+        const agora = new Date();
+        const salas = await SalaModel.find({ _id: { $nin: [
+            new mongoose.Types.ObjectId('64653fedfef321e0b32d2b5f'),
+            new mongoose.Types.ObjectId('6368fe35c2cdb92ac6d914be')
+        ] } }).select('_id').lean();
+        const salaIds = salas.map(sala => sala._id);
+        if (!salaIds.length) return;
+
+        const pais = await AgendaModel.find({
+            agenda_data: { $gte: inicio, $lt: fim },
+            agenda_temp: false
+        }).lean();
+        const ids = pais.map(pai => pai._id);
+        const filhos = ids.length ? await AgendaModel.find({ agenda_tempId: { $in: ids } }).lean() : [];
+        const paisComFilhos = new Set(filhos.map(filho => String(filho.agenda_tempId)));
+        const salasClinica = new Set(salaIds.map(String));
+
+        for (const filho of filhos) {
+            const dataFilho = new Date(filho.agenda_data);
+            if (!(dataFilho >= inicio && dataFilho < fim) || !salasClinica.has(String(filho.agenda_salaid)) || filho.agenda_categoria === 'Feriado') continue;
+            await AgendaModel.updateOne({ _id: filho._id }, { $set: {
+                agenda_categoria: 'Feriado', agenda_org: 'Administrativo',
+                agenda_usucad: usuario, agenda_dataedi: agora.toISOString(),
+                agenda_tempmotivo: 'Feriado', agenda_extra: false
+            } });
+        }
+        for (const pai of pais) {
+            if (!salasClinica.has(String(pai.agenda_salaid)) || paisComFilhos.has(String(pai._id))) continue;
+            await AgendaModel.updateOne({ agenda_tempId: pai._id }, { $setOnInsert: {
+                agenda_data: pai.agenda_data, agenda_hora: null, agenda_horafim: null,
+                agenda_beneid: pai.agenda_beneid, agenda_convid: pai.agenda_convid,
+                agenda_salaid: pai.agenda_salaid, agenda_terapiaid: pai.agenda_terapiaid,
+                agenda_usuid: pai.agenda_usuid, agenda_mergeterapeutaid: pai.agenda_mergeterapeutaid,
+                agenda_mergeterapiaid: pai.agenda_mergeterapiaid, agenda_migrado: false,
+                agenda_categoria: 'Feriado', agenda_org: 'Administrativo', agenda_obs: pai.agenda_obs,
+                agenda_temp: true, agenda_tempId: pai._id, agenda_tempmotivo: 'Feriado',
+                agenda_selo: false, agenda_copia: false, agenda_extra: false,
+                agenda_usucad: usuario, agenda_datacad: agora.toISOString()
+            } }, { upsert: true });
+        }
+    },
+*/
