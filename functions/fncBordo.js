@@ -943,7 +943,10 @@ console.log(dataFim)
                                         }
                                         
                                         //console.log("Resultado da consulta Bene.aggregate:", colegio);    
-                                        res.render("area/bordo/bordoImp", {colegios: colegio, bordo, convs: conv, escolas: escola, terapias: terapia, terapeutas: terapeuta, benes: bene, usuarioAtual})
+                                        const dataAtividade = bordo.bordo_dataativ ? fncGeral.getDataRevert(fncGeral.getData(bordo.bordo_dataativ)) : "";
+                                        const responsavel = terapeuta.find(usu => String(usu._id) === String(bordo.bordo_terapeutaid));
+                                        const carimboTerapeuta = responsavel && responsavel.usuario_carimbo ? Buffer.from(responsavel.usuario_carimbo).toString('base64') : "";
+                                        res.render("area/bordo/bordoImp", {colegios: colegio, bordo, dataAtividade, carimboTerapeuta, convs: conv, escolas: escola, terapias: terapia, terapeutas: terapeuta, benes: bene, usuarioAtual})
         })})})})})})}).catch((err) =>{
             console.log(err)
             req.flash("error_message", "houve um erro ao Realizar as listas!")

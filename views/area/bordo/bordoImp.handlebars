@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head id="cabecalho" name="cabecalho">
-    <title>Diário de Bordo - {{#each benes}}{{#ifEqual ../bordo.bordo_beneid _id}}{{bene_nome}}{{/ifEqual}}{{/each}}</title>
+    <title>Diário de Bordo - {{#each benes}}{{#ifEqual ../bordo.bordo_beneid _id}}{{bene_nome}}{{/ifEqual}}{{/each}} - {{dataAtividade}}</title>
     <style>
         /* Estilos normais de tela */
         body {
@@ -124,7 +124,7 @@
 
         /* Estilos da Parte 3 e Observações (Coluna Única) */
         .bloco-unico {
-            margin-bottom: 15px;
+            margin-bottom: 8px;
             break-inside: avoid;
             page-break-inside: avoid;
         }
@@ -132,7 +132,7 @@
             font-weight: bold;
             font-size: 13px;
             color: #333;
-            margin-bottom: 5px;
+            margin-bottom: 2px;
             display: block;
         }
         .bloco-unico-valor {
@@ -140,15 +140,17 @@
             color: #444;
             border: 1px solid #ddd;
             border-radius: 4px;
-            padding: 10px;
+            padding: 3px 6px;
             background: #fdfdfd;
-            min-height: 40px;
+            min-height: 24px;
+            line-height: 16px;
             white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
         /* Área de Assinatura */
         .area-assinatura {
-            margin-top: 40px;
+            margin-top: 20px;
             display: flex;
             justify-content: center;
             break-inside: avoid;
@@ -160,10 +162,18 @@
         }
         .linha-assinatura {
             border-top: 1px solid #000;
-            margin-top: 60px;
+            margin-top: 35px;
             padding-top: 5px;
             font-size: 12px;
             font-weight: bold;
+        }
+        .carimbo-terapeuta img {
+            max-width: 200px;
+            max-height: 150px;
+            object-fit: contain;
+        }
+        .carimbo-terapeuta:not([hidden]) + .linha-assinatura {
+            margin-top: 5px;
         }
         .sub-assinatura {
             font-size: 11px;
@@ -205,45 +215,20 @@
             }
         }
     </style>
-	<script>
-    function carregaBody() {
-        // Pega a data do input hidden injetado pelo Handlebars
-        const dataEdi = document.getElementById("bordoDataativEdi")?.value;
-        
-        if (dataEdi) {
-            const dataObjeto = new Date(dataEdi);
-            
-            // Verifica se é uma data válida
-            if (!isNaN(dataObjeto.getTime())) {
-                const ano = dataObjeto.getFullYear();
-                const mes = String(dataObjeto.getMonth() + 1).padStart(2, '0');
-                const dia = String(dataObjeto.getDate()).padStart(2, '0');
-                
-                // Formata como AAAA-MM-DD
-                const dataFormatada = `${ano}-${mes}-${dia}`;
-                
-                // Atualiza a data visível no corpo do documento
-                let elData = document.getElementById("dataExibicao");
-                if (elData) {
-                    elData.textContent = dataFormatada;
-                }
 
-                // Atualiza o título da página (usado pelo navegador ao Salvar como PDF)
-                let nomeBene = "{{#each benes}}{{#ifEqual ../bordo.bordo_beneid _id}}{{bene_nome}}{{/ifEqual}}{{/each}}".trim();
-                if (!nomeBene) nomeBene = "Beneficiário";
-                
-                document.title = "Diário de Bordo - " + nomeBene + " - " + dataFormatada;
-            }
-        }
-    }
-</script>
 </head>
 
-<body class="no-skin" onload="javascript:controlaNave();carregaBody();">
-	<input type="hidden" id="bordoDataativEdi" value="{{bordo.bordo_dataativ}}" />
+<body class="no-skin" onload="javascript:controlaNave();">
+
     
 	<!-- TOOLBAR DE IMPRESSÃO (Oculta na impressão) -->
     <div class="toolbar-impressao noprint">
+        <label for="opcaoCarimbo">Carimbo:</label>
+        <select id="opcaoCarimbo">
+            <option value="sem">Sem carimbo</option>
+            <option value="com">Com carimbo</option>
+        </select>
+        <span id="avisoCarimbo" hidden>O terapeuta não possui carimbo cadastrado.</span>
         <button class="btn btn-info" onclick="window.print();" style="height: 35px; padding: 0 20px; font-weight: bold;">
             <i class="ace-icon fa fa-file-pdf-o bigger-110"></i> Salvar em PDF / Imprimir
         </button>
@@ -284,7 +269,7 @@
             </div>
 			<div class="linha-dado">
 				<span class="label-dado">Data da Atividade:</span>
-				<span class="valor-dado" id="dataExibicao">{{bordo.bordo_dataativ}}</span>
+				<span class="valor-dado" id="dataExibicao">{{dataAtividade}}</span>
 			</div>
             <div class="linha-dado">
                 <span class="label-dado">Atendimento realizado em:</span>
@@ -464,7 +449,7 @@
 
         <div class="bloco-unico">
             <span class="bloco-unico-label">Mais Observações Gerais:</span>
-            <div class="bloco-unico-valor" style="min-height: 80px;">{{bordo.bordo_obs}}</div>
+            <div class="bloco-unico-valor">{{bordo.bordo_obs}}</div>
         </div>
 
         <!-- ======================================================= -->
@@ -472,6 +457,9 @@
         <!-- ======================================================= -->
         <div class="area-assinatura">
             <div class="assinatura-box">
+                <div id="carimboTerapeuta" class="carimbo-terapeuta" hidden>
+                    {{#if carimboTerapeuta}}<img src="data:image/png;base64,{{carimboTerapeuta}}" alt="Carimbo do terapeuta responsável">{{/if}}
+                </div>
                 <div class="linha-assinatura">
                     {{#each terapeutas}}
                         {{#ifEqual ../bordo.bordo_terapeutaid _id}}{{usuario_nomecompleto}}{{/ifEqual}}
@@ -483,28 +471,20 @@
         </div>
 
     </div> <!-- Fim do print-container -->
-	<script>
-		document.addEventListener("DOMContentLoaded", function() {
-			// 1. Pega a data crua injetada pelo Handlebars
-			let dataRaw = "{{bordo.bordo_dataativ}}";
-			
-			if (dataRaw && dataRaw.length >= 10) {
-				// 2. Extrai apenas AAAA-MM-DD, ignorando horas e fuso horário (T00:00:00.000Z)
-				let dataLimpa = dataRaw.substring(0, 10);
-				
-				// 3. Atualiza a data visível no corpo do documento
-				let elData = document.getElementById("dataExibicao");
-				if (elData) {
-					elData.textContent = dataLimpa;
-				}
+    <script>
+        (function () {
+            const opcao = document.getElementById('opcaoCarimbo');
+            const carimbo = document.getElementById('carimboTerapeuta');
+            const aviso = document.getElementById('avisoCarimbo');
+            function atualizarCarimbo() {
+                const existe = !!carimbo.querySelector('img');
+                carimbo.hidden = opcao.value !== 'com' || !existe;
+                aviso.hidden = opcao.value !== 'com' || existe;
+            }
+            opcao.addEventListener('change', atualizarCarimbo);
+            atualizarCarimbo();
+        }());
+    </script>
 
-				// 4. Atualiza o título da página (usado pelo navegador ao Salvar como PDF)
-				let nomeBene = "{{#each benes}}{{#ifEqual ../bordo.bordo_beneid _id}}{{bene_nome}}{{/ifEqual}}{{/each}}".trim();
-				if (!nomeBene) nomeBene = "Beneficiário"; // Fallback de segurança
-				
-				document.title = "Diário de Bordo - " + nomeBene + " - " + dataLimpa;
-			}
-		});
-	</script>
 </body>
 </html>

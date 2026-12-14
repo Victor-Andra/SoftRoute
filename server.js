@@ -775,6 +775,7 @@ const Usuario = getModel("PortalDoUsuario", 'tb_usuario', usuarioClass.UsuarioSc
         });
         */
     //Public
+        app.use('/vendor/html2pdf', express.static(__dirname + '/node_modules/html2pdf.js/dist'));
         app.use(express.static(__dirname + '/assets'));
 
 //Rotas

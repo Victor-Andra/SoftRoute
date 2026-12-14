@@ -548,6 +548,9 @@
 											<button id="acaoPesquisar" name="acaoPesquisar" type="submit" class="btn btn-xs btn-danger">
 												<i class="ace-icon fa fa-search-plus"></i> Pesquisar
 											</button>
+											<button id="gerarTodosPdfs" type="button" class="btn btn-xs btn-primary">
+												<i class="ace-icon fa fa-file-pdf-o"></i> Gerar Todos os PDFs
+											</button>
 										</div>
 									</div>
 									</div>
@@ -666,7 +669,25 @@
 		<script type="text/javascript">
 			if('ontouchstart' in document.documentElement) document.write("<script src='../../../assets/js/jquery.mobile.custom.min.js'>"+"<"+"/script>");
 		</script>
+		<div id="modalPdfsBordo" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="tituloPdfsBordo" data-backdrop="static" data-keyboard="false">
+			<div class="modal-dialog" role="document"><div class="modal-content">
+				<div class="modal-header"><h4 id="tituloPdfsBordo" class="modal-title">Gerar PDFs dos diários de bordo</h4></div>
+				<div class="modal-body" aria-live="polite"><i id="progressoPdfsBordo" class="fa fa-cog fa-spin" style="display:none" aria-hidden="true"></i> <span id="mensagemPdfsBordo"></span>
+					<div id="escolhaCarimboPdfsBordo" style="display:none; margin-top: 12px;">
+						<label for="opcaoCarimboPdfsBordo">Carimbo:</label>
+						<select id="opcaoCarimboPdfsBordo" class="form-control"><option value="com">Com carimbo</option><option value="sem">Sem carimbo</option></select>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button id="naoPdfsBordo" type="button" class="btn btn-default" data-dismiss="modal">Não</button>
+					<button id="simPdfsBordo" type="button" class="btn btn-primary">Sim</button>
+					<button id="continuarPdfsBordo" type="button" class="btn btn-primary" style="display:none">Escolher pasta e gerar</button>
+					<button id="fecharPdfsBordo" type="button" class="btn btn-default" data-dismiss="modal" style="display:none">Fechar</button>
+				</div>
+			</div></div>
+		</div>
 		<script type="text/javascript" charset="utf8" src="/js/jquery.dataTables.js"></script>
+		<script src="/js/bordo-pdfs.js?v=2" defer></script>
 		
 		<!-- ✅ SCRIPT DE INICIALIZAÇÃO E BLINDAGEM DO SELECT2 -->
 		<script type="text/javascript">
