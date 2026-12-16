@@ -396,12 +396,27 @@ document.addEventListener('DOMContentLoaded', function () {
 													</div>
 												</div>
 
-												<label for="id-date-picker-1">Data atividade</label><!--Data atividade-->
 												<div class="form-group">
-													<div class="col-sm-6">
+													<div class="col-sm-2">
+														<label for="bordoDataativ">Data atividade</label>
 														<input id="bordoDataativ" name="bordoDataativ" type="date" >
 													</div>
+													<div class="col-sm-2">
+														<label for="bordoHoraini">Hora Inicial</label>
+														<input class="form-control" id="bordoHoraini" name="bordoHoraini" type="time">
+													</div>
+													<div class="col-sm-2">
+														<label for="bordoHorafim">Hora Final</label>
+														<input class="form-control" id="bordoHorafim" name="bordoHorafim" type="time">
+													</div>
 												</div>
+												<script>
+													(function () {
+														var manha = new Date().getHours() < 12;
+														document.getElementById('bordoHoraini').value = manha ? '07:00' : '14:00';
+														document.getElementById('bordoHorafim').value = manha ? '11:00' : '18:00';
+													})();
+												</script>
 												
 												<div class="form-group" hidden>
 													<div class="col-sm-6">

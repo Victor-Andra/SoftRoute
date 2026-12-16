@@ -26,7 +26,7 @@
         const tabela = $('#dynamic-table').DataTable();
         registros = tabela.rows({ search: 'applied', order: 'applied' }).nodes().toArray().map(function (linha) {
             const link = linha.querySelector('a[title="Imprimir"]');
-            return link && { url: link.href, data: linha.cells[1].textContent.trim(), nome: linha.cells[3].textContent.trim() };
+            return link && { url: link.href, data: linha.cells[1].textContent.trim(), nome: linha.querySelector('.bordo-beneficiario').textContent.trim() };
         }).filter(Boolean);
         if (!registros.length) estado('Não há diários na lista para gerar PDFs.', false, false);
         else if (!window.showDirectoryPicker) estado('A seleção de pasta requer Chrome ou Edge em uma conexão segura (HTTPS ou localhost).', false, false);

@@ -577,6 +577,8 @@
 														</label>
 													</th>
 													<th class="sorting" tabindex="0" aria-controls="dynamic-table" rowspan="1" colspan="1" >Data atividade</th>
+																	<th>Hora Inicial</th>
+																	<th>Hora Final</th>
 													<th class="sorting" tabindex="1" aria-controls="dynamic-table" rowspan="1" colspan="1" >Data cadastro</th>
 													<th class="sorting" tabindex="2" aria-controls="dynamic-table" rowspan="1" colspan="1" >Beneficiário</th>
 													<th class="sorting" tabindex="3" aria-controls="dynamic-table" rowspan="1" colspan="1" >Terapeuta</th>
@@ -593,8 +595,10 @@
 															</label>
 														</td>
 														<td>{{bordo_ativ}}</td>	
+																		<td>{{bordo_horaini}}</td>
+																		<td>{{bordo_horafim}}</td>
 														<td> {{bordo_data}}</td>			
-														<td>{{#each ../benes}}
+																		<td class="bordo-beneficiario">{{#each ../benes}}
 															{{#ifEqual this._id ../bordo_beneid}}
 																{{bene_nome}}
 															{{/ifEqual}}
@@ -703,7 +707,7 @@
 			$("#dynamic-table").DataTable({
 				"language": { "url": "/js/lang/datatable-pt-br.json" },
 				"aaSorting": [],
-				"aoColumns": [{ "bSortable": false }, null, null, null, null, { "bSortable": false }],
+				"aoColumns": [{ "bSortable": false }, null, null, null, null, null, null, { "bSortable": false }],
 				"responsive": true,
 				"lengthMenu": [ 200, 500, 1000],
 				"lengthChange": true,

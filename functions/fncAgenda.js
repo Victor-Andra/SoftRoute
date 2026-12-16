@@ -12870,7 +12870,15 @@ filtraAgendaListaGeralFixa(req, res, dataIni, dataFim, atrazo, resposta) {
             res.redirect('admin/erro')
         })
     },
-    async converteAgendaEmAtend(req, res) {
+    async converteAgendaSamuelDezembro(req, res) {
+      return this.converteAgendaEmAtend(req, res, {
+        beneficiarioId: '6438672a198653c57e4d6a70',
+        dataIni: new Date(2026, 11, 1),
+        dataFimExclusiva: new Date(2026, 11, 19),
+        naoRecarregar: true
+      });
+    },
+    async converteAgendaEmAtend(req, res, filtroEspecifico = null) {
   try {
     const db = req.cookies['preferredDb'];
     const Atend = getModel(db, 'tb_atend', atendClass.AtendSchema);
@@ -12882,7 +12890,7 @@ filtraAgendaListaGeralFixa(req, res, dataIni, dataFim, atrazo, resposta) {
     const dataAtual = new Date();
 
     // período de busca: transforma dataFil em semana (segunda..sexta) como no código original
-    const baseDate = new Date(req.body.dataFil);
+    const baseDate = filtroEspecifico ? filtroEspecifico.dataIni : new Date(req.body.dataFil);
     
     let dataIni = new Date(baseDate.getFullYear(), (baseDate.getUTCMonth()), 1, 0, 0, 0, 0);
     let dataFim = new Date(baseDate.getFullYear(), (baseDate.getUTCMonth()+1), 1, 23, 59, 59, 0);
@@ -12902,9 +12910,16 @@ filtraAgendaListaGeralFixa(req, res, dataIni, dataFim, atrazo, resposta) {
     convdeb.forEach(d => mapConvDeb.set(`${String(d.convdeb_convid)}${String(d.convdeb_terapiaid)}`, d.convdeb_valor));
 
     
+    const filtroAgenda = filtroEspecifico ? {
+      agenda_data: { $gte: filtroEspecifico.dataIni, $lt: filtroEspecifico.dataFimExclusiva },
+      agenda_beneid: filtroEspecifico.beneficiarioId
+    } : {
+      agenda_data: { $gte: dataIni, $lte: dataFim }
+    };
+
     // carrega agendas fixa e semanal no período
     var agendaFixa = await Agenda.find({
-      agenda_data: { $gte: dataIni, $lte: dataFim },
+      ...filtroAgenda,
       agenda_temp: { $ne: true },
       //agenda_beneid: new ObjectId("62dac872ea444f5b7a028e38"),//69bb0f0b3cb9384fd0e2afa0//632c9f051a5f781525493629
       //agenda_migrado : false, 
@@ -12913,7 +12928,7 @@ filtraAgendaListaGeralFixa(req, res, dataIni, dataFim, atrazo, resposta) {
     console.log("agendaFixa.length: "+agendaFixa.length)
 
     var agendaSemanal = await Agenda.find({
-      agenda_data: { $gte: dataIni, $lte: dataFim },
+      ...filtroAgenda,
       agenda_temp: true,
       //agenda_migrado : false, 
       //agenda_beneid: new ObjectId("62dac872ea444f5b7a028e38"),//69bb0f0b3cb9384fd0e2afa0//632c9f051a5f781525493629
@@ -12968,6 +12983,10 @@ filtraAgendaListaGeralFixa(req, res, dataIni, dataFim, atrazo, resposta) {
         // se existir mais de 1 semanal para a mesma fixa na semana, cada semanal resulta em um atendimento
         if (semanais.length > 0) {
           for (var s of semanais) {
+            if (filtroEspecifico && await Atend.exists({
+              atend_agenda_f_id_orig: fixa._id,
+              atend_agenda_s_id_orig: s._id
+            })) continue;
             var beneficiarioS = await Bene.find({
                 _id: s.agenda_beneid
             }).lean();
@@ -13043,11 +13062,15 @@ filtraAgendaListaGeralFixa(req, res, dataIni, dataFim, atrazo, resposta) {
             // salva e marca agenda fixa como migrada (após sucesso)
             await newAtend.save();
             await Agenda.findByIdAndUpdate(fixa._id, { $set: { agenda_migrado: true } });
-            await Agenda.findByIdAndUpdate(semanaisPorTemp._id, { $set: { agenda_migrado: true } });
+            await Agenda.findByIdAndUpdate(filtroEspecifico ? s._id : semanaisPorTemp._id, { $set: { agenda_migrado: true } });
             totalGerados++;
             totalMesclados++;
           }
         } else {
+          if (filtroEspecifico && await Atend.exists({
+            atend_agenda_f_id_orig: fixa._id,
+            atend_agenda_s_id_orig: new mongoose.mongo.ObjectId('766f69643132333435366964')
+          })) continue;
           var convid = fixa.agenda_convid;
           if (convid == null || convid == undefined || convid == "undefined" || convid == "") {
             convid = beneficiarioF.bene_convid;
